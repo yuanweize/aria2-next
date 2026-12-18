@@ -31,7 +31,7 @@ Set a strong RPC_SECRET in a local .env file before starting. Never expose RPC d
 
 ## Status
 
-Initial implementation. Distribution-packaged aria2, not a custom upstream source build yet. Production migration, upstream release automation and expanded integration tests are pending.
+Initial implementation. Source builds use a pinned upstream release archive and SHA256. Weekly CI refreshes runtime dependencies. See [migration guide](docs/migration.md). Automatic upstream version bumps, signing and expanded integration tests are pending.
 
 ## License
 

@@ -21,7 +21,7 @@ jobs:
           docker run --rm --entrypoint aria2c aria2-next:test --version
           docker run -d --name smoke -e RPC_SECRET=test-only -p 127.0.0.1:16800:6800 aria2-next:test
           curl --retry 10 --retry-connrefused --retry-delay 2 -fsS -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":"test","method":"aria2.getVersion","params":["token:test-only"]}' http://127.0.0.1:16800/jsonrpc | jq -e '.result.version'
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@v4
         if: github.event_name != 'pull_request'
         with:
           registry: ghcr.io

@@ -9,6 +9,7 @@ on:
 permissions:
   contents: read
   packages: write
+  id-token: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -27,7 +28,8 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@v6
+      - id: publish
+        uses: docker/build-push-action@v6
         with:
           platforms: linux/amd64,linux/arm64
           push: ${{ github.event_name != 'pull_request' }}
@@ -35,3 +37,13 @@ jobs:
           sbom: true
           provenance: true
           pull: true
+      - uses: sigstore/cosign-installer@v4.1.0
+        if: github.event_name != 'pull_request'
+      - name: Sign and verify published digest
+        if: github.event_name != 'pull_request'
+        env:
+          DIGEST: ${{ steps.publish.outputs.digest }}
+        run: |
+          image="ghcr.io/yuanweize/aria2-next@$DIGEST"
+          cosign sign --yes "$image"
+          cosign verify --certificate-identity "https://github.com/yuanweize/aria2-next/.github/workflows/build.yml@refs/heads/main" --certificate-oidc-issuer https://token.actions.githubusercontent.com "$image"

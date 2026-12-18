@@ -1,0 +1,11 @@
+services:
+  aria2:
+    image: ghcr.io/yuanweize/aria2-next:latest
+    restart: unless-stopped
+    environment:
+      RPC_SECRET: ${RPC_SECRET:?required}
+    ports:
+      - '127.0.0.1:6800:6800'
+    volumes:
+      - ./config:/config
+      - ./downloads:/downloads

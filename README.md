@@ -31,7 +31,7 @@ Set a strong RPC_SECRET in a local .env file before starting. Never expose RPC d
 
 ## Status
 
-Initial implementation. Source builds use a pinned upstream release archive and SHA256. Weekly CI refreshes runtime dependencies. See [migration guide](docs/migration.md). Automatic upstream version bumps, signing and expanded integration tests are pending.
+Initial implementation. Source builds use a pinned upstream release archive and SHA256. Weekly CI refreshes runtime dependencies. See [migration guide](docs/migration.md). Daily upstream release monitoring opens a review issue when a new release is detected. Dependabot tracks base images and Actions. Automatic source version bumps, signing and expanded integration tests are pending.
 
 ## License
 

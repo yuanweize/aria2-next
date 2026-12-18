@@ -1,0 +1,25 @@
+name: Track upstream
+on:
+  schedule:
+    - cron: '25 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          current=$(sed -n 's/^ARG ARIA2_VERSION=//p' Dockerfile)
+          upstream=$(gh api repos/aria2/aria2/releases/latest --jq .tag_name)
+          if [ "$upstream" != "release-$current" ]; then
+            title="Review upstream aria2 $upstream"
+            if [ "$(gh issue list --search "$title in:title" --state open --json title --jq length)" = 0 ]; then
+              gh issue create --title "$title" --body 'Review release notes, verify source archive checksum, update Dockerfile and run CI before publishing.'
+            fi
+          fi

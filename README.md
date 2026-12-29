@@ -1,5 +1,7 @@
 # aria2-next
 
+English | [简体中文](README.zh-CN.md)
+
 Modern, independently maintained container packaging for [aria2](https://github.com/aria2/aria2).
 
 [![Build](https://github.com/yuanweize/aria2-next/actions/workflows/build.yml/badge.svg)](https://github.com/yuanweize/aria2-next/actions/workflows/build.yml)
@@ -10,6 +12,19 @@ Modern, independently maintained container packaging for [aria2](https://github.
 - Persistent configuration and session state; TLS verification enabled.
 - Conservative parallel HTTP defaults, resumable downloads, JSON-RPC.
 - OCI SBOM and provenance on published builds.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Client["Local JSON-RPC client"] -->|"127.0.0.1:6800"| Container["tini → aria2c"]
+  Container -->|"HTTPS / TLS verification"| Network["Download sources"]
+  Container --- Config["/config: settings and session"]
+  Container --- Files["/downloads: downloaded files"]
+  Source["Pinned source archive + SHA-256"] --> Build["Alpine build"]
+  Build --> OCI["GHCR: amd64 / arm64, SBOM, provenance"]
+  OCI -->|"Keyless signature"| Container
+```
 
 ## Quick start
 
@@ -31,7 +46,7 @@ Set a strong RPC_SECRET in a local .env file before starting. Never expose RPC d
 
 ## Status
 
-Initial implementation. Source builds use a pinned upstream release archive and SHA256. Weekly CI refreshes runtime dependencies. See [migration guide](docs/migration.md). Daily upstream release monitoring opens a review issue when a new release is detected. Dependabot tracks base images and Actions. Automatic source version bumps, signing and expanded integration tests are pending.
+Initial implementation. Source builds use a pinned upstream release archive and SHA256. The workflow is configured for weekly runtime-package refreshes and daily upstream checks, which open a review issue rather than automatically changing the source version. See the [migration guide](docs/migration.md). Published builds include OCI SBOM/provenance and keyless signing; the [18 December 2026 build](https://github.com/yuanweize/aria2-next/actions/runs/50320978898) recorded a successful sign-and-verify step. Check the workflow status for current rebuild availability. Dependabot tracks base images and Actions; automatic source version bumps and expanded integration tests remain pending.
 
 ## License
 

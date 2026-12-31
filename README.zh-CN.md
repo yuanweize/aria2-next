@@ -11,7 +11,7 @@
 - AMD64 与 ARM64 镜像，配置为每周刷新发行版运行依赖。
 - 持久化配置和会话状态，启用 TLS 证书验证。
 - 保守的 HTTP 并行下载参数、断点续传、JSON-RPC。
-- 发布的 OCI 镜像提供 SBOM、构建来源证明和无密钥签名。
+- 发布的 OCI 镜像提供 SBOM、构建来源证明；成功完成的发布工作流还会对镜像摘要进行无密钥签名和验证。
 
 ## 架构
 
@@ -23,7 +23,7 @@ flowchart LR
   Container --- Files["/downloads：下载文件"]
   Source["固定源码归档及 SHA-256"] --> Build["Alpine 构建"]
   Build --> OCI["GHCR：amd64 / arm64、SBOM、来源证明"]
-  OCI -->|"无密钥签名"| Container
+  OCI -->|"验证镜像摘要签名"| Container
 ```
 
 ## 快速开始
@@ -46,7 +46,7 @@ services:
 
 ## 状态
 
-源码构建固定上游版本和 SHA-256。工作流配置每周刷新依赖、每日检查上游新版本并创建审查 issue，不会自动变更源码版本。详见[迁移指南](docs/migration.md)。发布流程包括 OCI SBOM、构建来源证明和无密钥签名；[2026 年 12 月 18 日构建](https://github.com/yuanweize/aria2-next/actions/runs/50320978898) 的签名与验证步骤成功。当前重建可用性以工作流状态为准。Dependabot 跟踪基础镜像与 Actions；自动升级源码版本和进一步的集成测试仍待完善。
+源码构建固定上游版本和 SHA-256。工作流配置每周刷新依赖、每日检查上游新版本并创建审查 issue，不会自动变更源码版本。详见[迁移指南](docs/migration.md)。发布流程包括 OCI SBOM、构建来源证明；成功完成的发布工作流会在镜像推送后签名并验证其摘要。如果签名失败，未签名镜像仍可能已发布：使用前请通过 Cosign 验证实际拉取的镜像摘要。[2026 年 12 月 18 日构建](https://github.com/yuanweize/aria2-next/actions/runs/50320978898) 的签名与验证步骤成功。当前重建可用性以工作流状态为准。Dependabot 跟踪基础镜像与 Actions；自动升级源码版本和进一步的集成测试仍待完善。
 
 ## 许可证
 

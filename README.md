@@ -23,7 +23,7 @@ flowchart LR
   Container --- Files["/downloads: downloaded files"]
   Source["Pinned source archive + SHA-256"] --> Build["Alpine build"]
   Build --> OCI["GHCR: amd64 / arm64, SBOM, provenance"]
-  OCI -->|"Keyless signature"| Container
+  OCI -->|"Verify digest signature"| Container
 ```
 
 ## Quick start
@@ -46,7 +46,7 @@ Set a strong RPC_SECRET in a local .env file before starting. Never expose RPC d
 
 ## Status
 
-Initial implementation. Source builds use a pinned upstream release archive and SHA256. The workflow is configured for weekly runtime-package refreshes and daily upstream checks, which open a review issue rather than automatically changing the source version. See the [migration guide](docs/migration.md). Published builds include OCI SBOM/provenance and keyless signing; the [18 December 2026 build](https://github.com/yuanweize/aria2-next/actions/runs/50320978898) recorded a successful sign-and-verify step. Check the workflow status for current rebuild availability. Dependabot tracks base images and Actions; automatic source version bumps and expanded integration tests remain pending.
+Initial implementation. Source builds use a pinned upstream release archive and SHA256. The workflow is configured for weekly runtime-package refreshes and daily upstream checks, which open a review issue rather than automatically changing the source version. See the [migration guide](docs/migration.md). Published builds include OCI SBOM/provenance. Successful publish workflows also sign and verify the digest after the image is pushed. If signing fails, the image may still be available without a signature: verify the exact digest you pull with Cosign before use. The [18 December 2026 build](https://github.com/yuanweize/aria2-next/actions/runs/50320978898) recorded a successful sign-and-verify step. Check the workflow status for current rebuild availability. Dependabot tracks base images and Actions; automatic source version bumps and expanded integration tests remain pending.
 
 ## License
 

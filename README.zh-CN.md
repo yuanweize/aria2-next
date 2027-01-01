@@ -23,7 +23,7 @@ flowchart LR
   Container --- Files["/downloads：下载文件"]
   Source["固定源码归档及 SHA-256"] --> Build["Alpine 构建"]
   Build --> OCI["GHCR：amd64 / arm64、SBOM、来源证明"]
-  OCI -->|"验证镜像摘要签名"| Container
+  OCI -->|"手动验证并固定镜像摘要"| Container
 ```
 
 ## 快速开始
@@ -42,7 +42,7 @@ services:
       - ./downloads:/downloads
 ```
 
-启动前在本地 .env 文件设置高强度 RPC_SECRET。不要直接向公网开放 RPC。已存在的 aria2.conf 会保留；迁移前检查其密码、路径和钩子，备份配置并停止旧容器，再挂载会话。暂不支持 P3TERX 专有脚本及环境变量。
+如果需要运行已验证的镜像，请先用 Cosign 验证其摘要，再将 Compose 的 image 字段改为 `ghcr.io/yuanweize/aria2-next@sha256:<verified-digest>`；可变的 `latest` 标签不会固定已验证的镜像。启动前在本地 .env 文件设置高强度 RPC_SECRET。不要直接向公网开放 RPC。已存在的 aria2.conf 会保留；迁移前检查其密码、路径和钩子，备份配置并停止旧容器，再挂载会话。暂不支持 P3TERX 专有脚本及环境变量。
 
 ## 状态
 

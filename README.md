@@ -23,7 +23,7 @@ flowchart LR
   Container --- Files["/downloads: downloaded files"]
   Source["Pinned source archive + SHA-256"] --> Build["Alpine build"]
   Build --> OCI["GHCR: amd64 / arm64, SBOM, provenance"]
-  OCI -->|"Verify digest signature"| Container
+  OCI -->|"Manual: verify and pin digest"| Container
 ```
 
 ## Quick start
@@ -42,7 +42,7 @@ services:
       - ./downloads:/downloads
 ```
 
-Set a strong RPC_SECRET in a local .env file before starting. Never expose RPC directly to the internet. Existing aria2.conf is preserved; review its secret, paths and hooks before migration. Back up configuration and stop the old container before mounting its session in this image. P3TERX-specific hooks and environment variables are not yet supported.
+For a verified image, verify its digest with Cosign, then replace the Compose image field with `ghcr.io/yuanweize/aria2-next@sha256:<verified-digest>`. The mutable `latest` tag does not pin the verified image. Set a strong RPC_SECRET in a local .env file before starting. Never expose RPC directly to the internet. Existing aria2.conf is preserved; review its secret, paths and hooks before migration. Back up configuration and stop the old container before mounting its session in this image. P3TERX-specific hooks and environment variables are not yet supported.
 
 ## Status
 
